@@ -1,13 +1,13 @@
-// 각 점의 위치는 화면 너비와 높이의 비율이다.
+// x와 y는 화면 비율, pace는 각 점의 기본 속도에 대한 배율이다.
 const dots = [
-  [0.04, 0.485],
-  [0.04, 0.54],
-  [0.07, 0.58],
-  [0.075, 0.51],
-  [0.125, 0.535],
-  [0.13, 0.585],
-  [0.18, 0.555],
-  [0.235, 0.51],
+  { x: 0.04, y: 0.485, pace: 1.08 },
+  { x: 0.04, y: 0.54, pace: 0.94 },
+  { x: 0.07, y: 0.58, pace: 1.12 },
+  { x: 0.075, y: 0.51, pace: 0.9 },
+  { x: 0.125, y: 0.535, pace: 1.04 },
+  { x: 0.13, y: 0.585, pace: 0.88 },
+  { x: 0.18, y: 0.555, pace: 0.97 },
+  { x: 0.235, y: 0.51, pace: 1.07 },
 ];
 let startTime;
 
@@ -15,7 +15,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   noStroke();
   fill(255, 0, 0);
-  describe('흰 화면의 왼쪽에 모인 빨간 점 여덟 개가 오른쪽으로 이동한다.');
+  describe('흰 화면의 왼쪽에 모인 빨간 점 여덟 개가 조금씩 다른 속도로 오른쪽으로 이동한다.');
   startTime = millis();
 }
 
@@ -23,8 +23,8 @@ function draw() {
   background(255);
   const diameter = constrain(min(width, height) * 0.016, 5, 12);
   const travel = (millis() - startTime) / 1000 * width * 0.09;
-  for (const [x, y] of dots) {
-    const centerX = (x * width + travel + diameter / 2) % (width + diameter) - diameter / 2;
+  for (const { x, y, pace } of dots) {
+    const centerX = (x * width + travel * pace + diameter / 2) % (width + diameter) - diameter / 2;
     circle(centerX, y * height, diameter);
   }
 }
