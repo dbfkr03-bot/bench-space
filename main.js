@@ -15,17 +15,19 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   noStroke();
   fill(255, 0, 0);
-  describe('흰 화면의 왼쪽에 모인 빨간 점 여덟 개가 조금씩 다른 속도로 오른쪽으로 이동한다.');
+  describe('흰 화면의 왼쪽에 모인 빨간 점 여덟 개가 위아래로 살짝 흔들리며 서로 다른 속도로 오른쪽으로 이동한다.');
   startTime = millis();
 }
 
 function draw() {
   background(255);
   const diameter = constrain(min(width, height) * 0.016, 5, 12);
-  const travel = (millis() - startTime) / 1000 * width * 0.09;
+  const seconds = (millis() - startTime) / 1000;
+  const travel = seconds * width * 0.09;
   for (const { x, y, pace } of dots) {
     const centerX = (x * width + travel * pace + diameter / 2) % (width + diameter) - diameter / 2;
-    circle(centerX, y * height, diameter);
+    const sway = sin(seconds * TWO_PI * pace) * diameter * 0.35;
+    circle(centerX, y * height + sway, diameter);
   }
 }
 
