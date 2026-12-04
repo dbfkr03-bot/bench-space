@@ -31,13 +31,16 @@ function draw() {
       // 등감속 구간의 평균 속도는 평소의 절반이다.
       const slowingStart = (0.75 - x) * width / speed - slowingSeconds / 2;
       const sinceSlowing = max(0, seconds - slowingStart);
-      const delayPerCycle = slowingSeconds / 2 + pauseSeconds;
+      const startingSeconds = 1.5;
+      const delayPerCycle = (slowingSeconds + startingSeconds) / 2 + pauseSeconds;
       const cycle = (width + diameter) / speed + delayPerCycle;
       const phase = sinceSlowing % cycle;
       const slowing = min(phase, slowingSeconds);
       const paused = constrain(phase - slowingSeconds, 0, pauseSeconds);
+      const starting = constrain(phase - slowingSeconds - pauseSeconds, 0, startingSeconds);
+      const startingDelay = starting - starting * starting / (2 * startingSeconds);
       walkingSeconds -= floor(sinceSlowing / cycle) * delayPerCycle
-        + slowing * slowing / (2 * slowingSeconds) + paused;
+        + slowing * slowing / (2 * slowingSeconds) + paused + startingDelay;
     }
     const centerX = (x * width + speed * walkingSeconds + diameter / 2) % (width + diameter) - diameter / 2;
     const sway = sin(walkingSeconds * TWO_PI * pace) * diameter * 0.35;
