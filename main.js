@@ -15,7 +15,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   noStroke();
   fill(255, 0, 0);
-  describe('빨간 점 여덟 개가 각자의 보행 리듬으로 오른쪽으로 이동하다가 두 점만 위쪽으로 완만하게 갈라진다.');
+  describe('빨간 점 여덟 개 중 두 점이 위쪽으로 갈라져 각각 2초간 머문 뒤 다시 걷는다. 나머지 여섯 점은 계속 지나간다.');
   startTime = millis();
 }
 
@@ -23,10 +23,19 @@ function draw() {
   background(255);
   const diameter = constrain(min(width, height) * 0.016, 5, 12);
   const seconds = (millis() - startTime) / 1000;
-  const travel = seconds * width * 0.09;
   for (const { x, y, pace, turnsUp } of dots) {
-    const centerX = (x * width + travel * pace + diameter / 2) % (width + diameter) - diameter / 2;
-    const sway = sin(seconds * TWO_PI * pace) * diameter * 0.35;
+    const speed = width * 0.09 * pace;
+    let walkingSeconds = seconds;
+    if (turnsUp) {
+      const pauseSeconds = 2;
+      const arrival = (0.75 - x) * width / speed;
+      const sinceArrival = max(0, seconds - arrival);
+      const cycle = (width + diameter) / speed + pauseSeconds;
+      const completedPauses = floor(sinceArrival / cycle);
+      walkingSeconds -= completedPauses * pauseSeconds + min(sinceArrival % cycle, pauseSeconds);
+    }
+    const centerX = (x * width + speed * walkingSeconds + diameter / 2) % (width + diameter) - diameter / 2;
+    const sway = sin(walkingSeconds * TWO_PI * pace) * diameter * 0.35;
     const progress = constrain((centerX / width - 0.35) / 0.4, 0, 1);
     const rise = turnsUp ? height * 0.18 * (1 - cos(PI * progress)) / 2 : 0;
     circle(centerX, y * height + sway - rise, diameter);
