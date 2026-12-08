@@ -11,8 +11,13 @@ const dots = [
 ];
 let startTime;
 
+function canvasHeight() {
+  return floor(min(windowWidth / 2, windowHeight));
+}
+
 function setup() {
-  createCanvas(windowWidth, windowHeight);
+  const h = canvasHeight();
+  createCanvas(2 * h, h);
   noStroke();
   fill(255, 0, 0);
   describe('빨간 점 여덟 개 중 두 점이 위쪽으로 갈라져 서서히 걸음을 늦추고 각각 2초와 4초간 머문 뒤 다시 걷는다. 나머지 여섯 점은 계속 지나간다.');
@@ -51,5 +56,6 @@ function draw() {
 }
 
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
+  const h = canvasHeight();
+  resizeCanvas(2 * h, h);
 }
