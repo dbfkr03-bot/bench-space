@@ -33,8 +33,7 @@ function setup() {
   const h = canvasHeight();
   createCanvas(2 * h, h);
   noStroke();
-  fill(255, 0, 0);
-  describe('빨간 점 여덟 개 중 두 점이 위쪽으로 갈라져 서서히 걸음을 늦추고 각각 2초와 4초간 머문 뒤 다시 걷는다. 나머지 여섯 점은 계속 지나간다.');
+  describe('주황색 어린이 두 명은 빠르게, 파란색 어른 세 명은 중간 속도로, 보라색 노인 세 명은 천천히 걷는다. 두 점은 위쪽에 잠시 머문다.');
   startTime = millis();
 }
 
@@ -43,6 +42,10 @@ function draw() {
   const diameter = constrain(min(width, height) * 0.016, 5, 12);
   const seconds = (millis() - startTime) / 1000;
   for (const dot of dots) {
+    // 순간 속도가 아니라 평소 걸음 속도로 구분해 쉬는 동안에도 같은 색을 유지한다.
+    if (dot.pace >= 1.4) fill('#DB5500');
+    else if (dot.pace >= 0.9) fill('#0072B2');
+    else fill('#874098');
     const { x, y, pace, pauseSeconds = 0 } = dot;
     const speed = width * 0.09 * pace;
     let walkingSeconds = seconds;
