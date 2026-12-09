@@ -10,6 +10,22 @@ const dots = [
   { x: 0.235, y: 0.51, pace: 1.09, route: [-0.02, -0.12, -0.18, -0.18], pauseSeconds: 2 },
 ];
 let startTime;
+const benchX = 0.75;
+
+function drawBench() {
+  push();
+  translate(width * benchX, height * 0.3425);
+  const unit = height * 0.01;
+  rectMode(CENTER);
+  fill('#887463');
+  rect(-5 * unit, unit, unit, 5 * unit);
+  rect(5 * unit, unit, unit, 5 * unit);
+  fill('#D8C6AF');
+  rect(0, 0, 15 * unit, 5 * unit, unit / 2);
+  fill('#A68C72');
+  rect(0, -3 * unit, 15 * unit, unit, unit / 3);
+  pop();
+}
 const trees = [
   { x: 0.28, y: 0.63, radius: 0.026 },
   { x: 0.45, y: 0.55, radius: 0.037 },
@@ -69,6 +85,7 @@ function setup() {
 
 function draw() {
   background(255);
+  drawBench();
   for (const tree of trees) drawTree(tree);
   const diameter = constrain(min(width, height) * 0.016, 5, 12);
   const seconds = (millis() - startTime) / 1000;
@@ -83,7 +100,7 @@ function draw() {
     if (pauseSeconds > 0) {
       const slowingSeconds = 1.5;
       // 등감속 구간의 평균 속도는 평소의 절반이다.
-      const slowingStart = (0.75 - x) * width / speed - slowingSeconds / 2;
+      const slowingStart = (benchX - x) * width / speed - slowingSeconds / 2;
       const sinceSlowing = max(0, seconds - slowingStart);
       const startingSeconds = 1.5;
       const delayPerCycle = (slowingSeconds + startingSeconds) / 2 + pauseSeconds;
