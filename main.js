@@ -1,18 +1,32 @@
 // x와 y는 화면 비율, pace는 각 점의 기본 속도에 대한 배율이다.
 const dots = [
-  { x: 0.04, y: 0.485, pace: 1.08 },
-  { x: 0.04, y: 0.54, pace: 0.94 },
-  { x: 0.07, y: 0.58, pace: 1.12 },
-  { x: 0.075, y: 0.51, pace: 0.9 },
-  { x: 0.125, y: 0.535, pace: 1.04, pauseSeconds: 4 },
-  { x: 0.13, y: 0.585, pace: 0.88 },
-  { x: 0.18, y: 0.555, pace: 0.97 },
-  { x: 0.235, y: 0.51, pace: 1.07, pauseSeconds: 2 },
+  { x: 0.04, y: 0.485, pace: 1.45, route: [0, 0, 0, 0] },
+  { x: 0.04, y: 0.54, pace: 0.72, route: [0.04, 0.09, 0.11, 0.08] },
+  { x: 0.07, y: 0.58, pace: 1.62, route: [-0.07, 0.08, -0.04, 0.06] },
+  { x: 0.075, y: 0.51, pace: 0.93, route: [0.08, 0.13, 0.05, 0] },
+  { x: 0.125, y: 0.535, pace: 0.82, route: [0.03, -0.05, -0.18, -0.18], pauseSeconds: 4 },
+  { x: 0.13, y: 0.585, pace: 0.61, route: [0, -0.05, -0.08, -0.09] },
+  { x: 0.18, y: 0.555, pace: 1.18, route: [0, 0, 0.12, 0.14] },
+  { x: 0.235, y: 0.51, pace: 1.09, route: [-0.02, -0.12, -0.18, -0.18], pauseSeconds: 2 },
 ];
 let startTime;
 
 function canvasHeight() {
   return floor(min(windowWidth / 2, windowHeight));
+}
+
+// 시작점과 네 경유점 사이를 부드럽게 이어 원래 동선으로 보행한다.
+function routeOffset(dot, screenX) {
+  const stops = [dot.x, 0.35, 0.55, 0.75, 1];
+  let offset = 0;
+  for (let i = 0; i < dot.route.length; i++) {
+    if (screenX <= stops[i + 1]) {
+      const t = constrain((screenX - stops[i]) / (stops[i + 1] - stops[i]), 0, 1);
+      return lerp(offset, dot.route[i], t * t * (3 - 2 * t));
+    }
+    offset = dot.route[i];
+  }
+  return offset;
 }
 
 function setup() {
@@ -28,7 +42,8 @@ function draw() {
   background(255);
   const diameter = constrain(min(width, height) * 0.016, 5, 12);
   const seconds = (millis() - startTime) / 1000;
-  for (const { x, y, pace, pauseSeconds = 0 } of dots) {
+  for (const dot of dots) {
+    const { x, y, pace, pauseSeconds = 0 } = dot;
     const speed = width * 0.09 * pace;
     let walkingSeconds = seconds;
     if (pauseSeconds > 0) {
@@ -49,9 +64,7 @@ function draw() {
     }
     const centerX = (x * width + speed * walkingSeconds + diameter / 2) % (width + diameter) - diameter / 2;
     const sway = sin(walkingSeconds * TWO_PI * pace) * diameter * 0.35;
-    const progress = constrain((centerX / width - 0.35) / 0.4, 0, 1);
-    const rise = pauseSeconds > 0 ? height * 0.18 * (1 - cos(PI * progress)) / 2 : 0;
-    circle(centerX, y * height + sway - rise, diameter);
+    circle(centerX, (y + routeOffset(dot, centerX / width)) * height + sway, diameter);
   }
 }
 
