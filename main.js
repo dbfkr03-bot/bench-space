@@ -10,9 +10,13 @@ const dots = [
   { x: 0.235, y: 0.51, pace: 1.09, route: [-0.02, -0.12, -0.18, -0.18], pauseSeconds: 2 },
 ];
 let startTime;
-const tree = { x: 0.45, y: 0.55, radius: 0.037 };
+const trees = [
+  { x: 0.28, y: 0.63, radius: 0.026 },
+  { x: 0.45, y: 0.55, radius: 0.037 },
+  { x: 0.67, y: 0.66, radius: 0.031 },
+];
 
-function drawTree() {
+function drawTree(tree) {
   push();
   translate(tree.x * width, tree.y * height);
   const r = tree.radius * height;
@@ -26,7 +30,7 @@ function drawTree() {
   pop();
 }
 
-function pathAroundTree(dot, x, pathY, diameter) {
+function pathAroundTree(tree, dot, x, pathY, diameter) {
   const clearance = tree.radius * height * 1.1 + diameter;
   const dx = abs(x - tree.x * width);
   const blend = constrain(1 - (dx - clearance) / (0.08 * width), 0, 1);
@@ -59,13 +63,13 @@ function setup() {
   const h = canvasHeight();
   createCanvas(2 * h, h);
   noStroke();
-  describe('주황색 어린이, 파란색 어른, 보라색 노인이 서로 다른 길을 걷는다. 길에 놓인 가로수 화단을 위나 아래로 비켜 가고 두 점은 오른쪽 위에 잠시 머문다.');
+  describe('주황색 어린이, 파란색 어른, 보라색 노인이 서로 다른 길을 걷는다. 길에 놓인 가로수 화단 세 곳을 위나 아래로 비켜 가고 두 점은 오른쪽 위에 잠시 머문다.');
   startTime = millis();
 }
 
 function draw() {
   background(255);
-  drawTree();
+  for (const tree of trees) drawTree(tree);
   const diameter = constrain(min(width, height) * 0.016, 5, 12);
   const seconds = (millis() - startTime) / 1000;
   for (const dot of dots) {
@@ -94,8 +98,11 @@ function draw() {
     }
     const centerX = (x * width + speed * walkingSeconds + diameter / 2) % (width + diameter) - diameter / 2;
     const sway = sin(walkingSeconds * TWO_PI * pace) * diameter * 0.35;
-    const pathY = (y + routeOffset(dot, centerX / width)) * height;
-    circle(centerX, pathAroundTree(dot, centerX, pathY, diameter) + sway, diameter);
+    let pathY = (y + routeOffset(dot, centerX / width)) * height;
+    for (const tree of trees) {
+      pathY = pathAroundTree(tree, dot, centerX, pathY, diameter);
+    }
+    circle(centerX, pathY + sway, diameter);
   }
 }
 
