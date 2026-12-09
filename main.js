@@ -10,6 +10,32 @@ const dots = [
   { x: 0.235, y: 0.51, pace: 1.09, route: [-0.02, -0.12, -0.18, -0.18], pauseSeconds: 2 },
 ];
 let startTime;
+const tree = { x: 0.45, y: 0.55, radius: 0.037 };
+
+function drawTree() {
+  push();
+  translate(tree.x * width, tree.y * height);
+  const r = tree.radius * height;
+  fill('#D9D3C5');
+  square(-0.75 * r, -0.75 * r, 1.5 * r, 0.15 * r);
+  fill('#91A88B');
+  circle(-0.28 * r, 0.12 * r, 1.25 * r);
+  circle(0.29 * r, 0.08 * r, 1.18 * r);
+  fill('#AAC0A2');
+  circle(0, -0.28 * r, 1.28 * r);
+  pop();
+}
+
+function pathAroundTree(dot, x, pathY, diameter) {
+  const clearance = tree.radius * height * 1.1 + diameter;
+  const dx = abs(x - tree.x * width);
+  const blend = constrain(1 - (dx - clearance) / (0.08 * width), 0, 1);
+  if (!blend) return pathY;
+  const treeY = tree.y * height;
+  const passesAbove = dot.y + routeOffset(dot, tree.x) < tree.y;
+  const safeY = passesAbove ? min(pathY, treeY - clearance) : max(pathY, treeY + clearance);
+  return lerp(pathY, safeY, blend * blend * (3 - 2 * blend));
+}
 
 function canvasHeight() {
   return floor(min(windowWidth / 2, windowHeight));
@@ -33,12 +59,13 @@ function setup() {
   const h = canvasHeight();
   createCanvas(2 * h, h);
   noStroke();
-  describe('주황색 어린이 두 명은 빠르게, 파란색 어른 세 명은 중간 속도로, 보라색 노인 세 명은 천천히 걷는다. 두 점은 위쪽에 잠시 머문다.');
+  describe('주황색 어린이, 파란색 어른, 보라색 노인이 서로 다른 길을 걷는다. 길에 놓인 가로수 화단을 위나 아래로 비켜 가고 두 점은 오른쪽 위에 잠시 머문다.');
   startTime = millis();
 }
 
 function draw() {
   background(255);
+  drawTree();
   const diameter = constrain(min(width, height) * 0.016, 5, 12);
   const seconds = (millis() - startTime) / 1000;
   for (const dot of dots) {
@@ -67,7 +94,8 @@ function draw() {
     }
     const centerX = (x * width + speed * walkingSeconds + diameter / 2) % (width + diameter) - diameter / 2;
     const sway = sin(walkingSeconds * TWO_PI * pace) * diameter * 0.35;
-    circle(centerX, (y + routeOffset(dot, centerX / width)) * height + sway, diameter);
+    const pathY = (y + routeOffset(dot, centerX / width)) * height;
+    circle(centerX, pathAroundTree(dot, centerX, pathY, diameter) + sway, diameter);
   }
 }
 
